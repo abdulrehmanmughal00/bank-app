@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.post(
   "/",
-  authMiddleware.authSystemUserMiddleware,
+  authMiddleware.authProtectedMiddleware,
   transactionController.createTransaction,
 );
 

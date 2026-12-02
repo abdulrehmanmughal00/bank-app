@@ -31,9 +31,14 @@ async function createAccount(req: Request, res: Response) {
     const createdAccount = await accountModel.create({
       user: user._id,
     });
+
+    const account = await accountModel
+      .findById(createdAccount._id)
+      .populate("user", "name email");
+
     return res.status(201).json({
       message: "Account created successfully.",
-      account: createdAccount,
+      account,
     });
   } catch (error: any) {
     if (error.code === 11000) {
@@ -67,6 +72,8 @@ async function getAccountController(req: Request, res: Response) {
 async function getAccountBalance(req: Request, res: Response) {
   const { accountId } = req.params;
   const user = req.userId;
+  console.log("Logged in user:", user);
+  console.log("Requested account:", accountId);
   if (!user) {
     return res.status(401).json({
       message: "Unauthorized. Please login.",
@@ -88,4 +95,4 @@ async function getAccountBalance(req: Request, res: Response) {
     .json({ message: "balance fetched sucessfully", balance: balance });
 }
 
-export default { createAccount, getAccountController , getAccountBalance };
+export default { createAccount, getAccountController, getAccountBalance };

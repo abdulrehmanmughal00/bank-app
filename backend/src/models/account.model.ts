@@ -16,25 +16,28 @@ const accountSchema = new mongoose.Schema<
   IAccount,
   mongoose.Model<IAccount>,
   IAccountMethods
->({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "user",
-    required: true,
-  },
+>(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "user",
+      required: true,
+    },
 
-  status: {
-    type: String,
-    enum: ["Active", "Frozen", "Closed"],
-    default: "Active",
-  },
+    status: {
+      type: String,
+      enum: ["Active", "Frozen", "Closed"],
+      default: "Active",
+    },
 
-  currency: {
-    type: String,
-    required: true,
-    default: "PKR",
+    currency: {
+      type: String,
+      required: true,
+      default: "PKR",
+    },
   },
-});
+  { timestamps: true },
+);
 
 accountSchema.index({ user: 1, status: 1 });
 
