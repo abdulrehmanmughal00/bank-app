@@ -1,0 +1,535 @@
+
+.dashboard {
+  min-height: calc(100vh - var(--header-height));
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  background: var(--color-background);
+}
+
+/* Sidebar */
+
+.sidebar {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100vh - var(--header-height));
+  display: flex;
+  flex-direction: column;
+  padding: 32px 20px 22px;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.brand {
+  margin: 0 0 55px 10px;
+  color: var(--color-primary);
+  font-family: "Manrope", sans-serif;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--color-accent);
+}
+
+.sidebarLabel {
+  margin: 0 0 15px 12px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.navItem {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 13px;
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.navActive {
+  background: var(--color-primary);
+  color: white;
+}
+
+.navIcon {
+  width: 20px;
+  text-align: center;
+  font-size: 18px;
+}
+
+.sidebarBottom {
+  margin-top: auto;
+}
+
+.helpCard {
+  padding: 17px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+}
+
+.helpIcon {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--color-surface-secondary);
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.helpCard strong {
+  font-size: 12px;
+}
+
+.helpCard p {
+  margin-top: 7px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.backLink {
+  display: block;
+  margin: 23px 0 0 8px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Main Content */
+
+.mainContent {
+  min-width: 0;
+}
+
+.topbar {
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 40px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.breadcrumb {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.topbar h1 {
+  margin-top: 5px;
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.userAvatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.userInfo strong {
+  font-size: 11px;
+}
+
+.userInfo span {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+/* Content */
+
+.content {
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 35px 40px;
+}
+
+.welcomeSection {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 180px;
+  overflow: hidden;
+  padding: 35px 40px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: white;
+}
+
+.eyebrow {
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.welcomeSection h2 {
+  margin-top: 13px;
+  font-family: "Manrope", sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.welcomeSection p {
+  margin-top: 9px;
+  color: #bdc5d0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.welcomeDecoration {
+  position: absolute;
+  right: 45px;
+  color: rgba(255, 255, 255, 0.07);
+  font-family: "Manrope", sans-serif;
+  font-size: 145px;
+  font-weight: 900;
+}
+
+/* Overview Cards */
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.overviewCard {
+  min-height: 145px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cardIcon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--color-surface-secondary);
+  color: var(--color-accent);
+  font-size: 17px;
+}
+
+.cardLabel {
+  color: var(--color-text-secondary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.cardValue {
+  display: block;
+  margin-top: 17px;
+  font-family: "Manrope", sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.cardDescription {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+/* Account Section */
+
+.accountSection {
+  margin-top: 30px;
+  padding: 25px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.sectionHeader h3 {
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sectionHeader p {
+  margin-top: 5px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.accountCount {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.emptyState {
+  min-height: 310px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 15px;
+  text-align: center;
+}
+
+.emptyIcon {
+  position: relative;
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--color-surface-secondary);
+  color: var(--color-accent);
+  font-size: 30px;
+}
+
+.emptyIcon i {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-primary);
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.emptyState h3 {
+  margin-top: 23px;
+  font-family: "Manrope", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.emptyState p {
+  max-width: 380px;
+  margin-top: 9px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.createButton {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 22px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--color-primary);
+  color: white;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.createButton span {
+  font-size: 16px;
+}
+
+.emptyNote {
+  margin-top: 10px;
+  color: var(--color-text-muted);
+  font-size: 9px;
+}
+
+/* Footer */
+
+.dashboardFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 28px;
+  padding: 18px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .dashboard {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .content {
+    padding: 28px 25px;
+  }
+
+  .topbar {
+    padding: 18px 25px;
+  }
+
+  .overviewGrid {
+    gap: 12px;
+  }
+
+  .overviewCard {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: 18px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brand {
+    margin: 0 0 18px;
+  }
+
+  .sidebarLabel,
+  .sidebarBottom {
+    display: none;
+  }
+
+  .navigation {
+    flex-direction: row;
+    gap: 5px;
+    overflow-x: auto;
+  }
+
+  .navItem {
+    min-height: 40px;
+    flex-shrink: 0;
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .navIcon {
+    font-size: 15px;
+  }
+
+  .topbar {
+    min-height: 75px;
+    padding: 15px 20px;
+  }
+
+  .content {
+    padding: 22px 18px;
+  }
+
+  .welcomeSection {
+    min-height: 160px;
+    padding: 25px;
+  }
+
+  .welcomeSection h2 {
+    font-size: 25px;
+  }
+
+  .welcomeDecoration {
+    right: 15px;
+    font-size: 100px;
+  }
+
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .overviewCard {
+    min-height: 125px;
+    padding: 18px;
+  }
+
+  .accountSection {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .userInfo {
+    display: none;
+  }
+
+  .sectionHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .emptyState {
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+
+  .dashboardFooter {
+    flex-direction: column;
+  }
+}
