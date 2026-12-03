@@ -20,7 +20,7 @@ const ledgerSchema = new mongoose.Schema<ILedger>({
   amount: {
     type: Number,
     required: true,
-    min: 0,
+    min: 0.01,
     immutable: true,
   },
   transaction: {

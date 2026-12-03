@@ -35,7 +35,7 @@ const transactionSchema = new mongoose.Schema<ITransaction>(
     amount: {
       type: Number,
       required: true,
-      min: 0,
+      min: 0.01,
     },
     idempotencyKey: {
       type: String,
