@@ -5,12 +5,16 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import accountRoute from "./routes/account.routes.js";
 import transactionRoute from "./routes/transaction.route.js";
+import connectToDB from "./db/db.js";
+
 dotenv.config();
 
 const app = express();
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+
 app.use(
   cors({
     origin: "http://localhost:3000",
@@ -18,8 +22,21 @@ app.use(
   }),
 );
 
-app.use("/api/auth", authRouter);
+// MongoDB connection middleware
+app.use(async (_req, res, next): Promise<void> => {
+  try {
+    await connectToDB();
+    next();
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
 
+    res.status(503).json({
+      message: "Database temporarily unavailable.",
+    });
+  }
+});
+
+app.use("/api/auth", authRouter);
 app.use("/api/account", accountRoute);
 app.use("/api/transaction", transactionRoute);
 
