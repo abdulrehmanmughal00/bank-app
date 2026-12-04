@@ -9,6 +9,11 @@ router.post(
   authMiddleware.authProtectedMiddleware,
   transactionController.createTransaction,
 );
+router.get(
+  "/history",
+  authMiddleware.authProtectedMiddleware,
+  transactionController.getTransactionHistoryController,
+);
 
 router.post(
   "/initial-funds",

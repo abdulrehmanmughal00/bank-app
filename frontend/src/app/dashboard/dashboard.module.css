@@ -1198,3 +1198,246 @@
     font-size: 22px;
   }
 }
+
+/* Transaction history */
+.historyRefreshButton {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-radius: 10px;
+  padding: 10px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.historyRefreshButton:hover:not(:disabled) {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-accent);
+}
+
+.historyRefreshButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.transactionError {
+  margin-bottom: 16px;
+  padding: 13px 15px;
+  border: 1px solid rgba(214, 83, 83, 0.25);
+  border-radius: 10px;
+  background: rgba(214, 83, 83, 0.07);
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.transactionList {
+  display: grid;
+  gap: 14px;
+}
+
+.transactionCard {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.transactionCardHeader,
+.transactionCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.transactionHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.transactionHeading > strong {
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.transactionDirection {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sentDirection {
+  background: rgba(214, 83, 83, 0.09);
+  color: var(--color-danger);
+}
+
+.receivedDirection {
+  background: rgba(36, 138, 100, 0.1);
+  color: var(--color-success);
+}
+
+.transactionAmount {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sentAmount {
+  color: var(--color-danger);
+}
+
+.receivedAmount {
+  color: var(--color-success);
+}
+
+.transactionParties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 18px 0;
+  padding: 15px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.transactionParties > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.transactionParties span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.transactionParties strong {
+  color: var(--color-text-primary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.transactionParties small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.transactionCardFooter {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.transactionStatus {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.statusCompleted {
+  background: rgba(36, 138, 100, 0.1);
+  color: var(--color-success);
+}
+
+.statusPending {
+  background: rgba(214, 155, 55, 0.13);
+  color: var(--color-warning);
+}
+
+.statusFailed,
+.statusReversed {
+  background: rgba(214, 83, 83, 0.09);
+  color: var(--color-danger);
+}
+
+.transactionCardFooter time {
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .transactionCard {
+    padding: 15px;
+  }
+
+  .transactionCardHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .transactionAmount {
+    font-size: 15px;
+  }
+
+  .transactionParties {
+    gap: 12px;
+  }
+
+  .transactionParties small {
+    font-size: 10px;
+  }
+}
+
+/* Add these styles to the end of dashboard.module.css */
+.logoutButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 16px;
+  border: 1px solid rgba(214, 83, 83, 0.22);
+  border-radius: 10px;
+  background: rgba(214, 83, 83, 0.07);
+  color: var(--color-danger, #d65353);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.logoutButton:hover:not(:disabled) {
+  background: rgba(214, 83, 83, 0.13);
+  border-color: rgba(214, 83, 83, 0.38);
+}
+
+.logoutButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.logoutIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 20px;
+  line-height: 1;
+}

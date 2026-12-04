@@ -4,7 +4,7 @@ import accountModel from "../models/account.model.js";
 import mongoose from "mongoose";
 import ledgerModel from "../models/ledger.model.js";
 
-// Normal user transaction
+//! Normal user transaction
 async function createTransaction(req: Request, res: Response) {
   const { fromAccount, toAccount, amount, idempotencyKey } = req.body;
 
@@ -181,7 +181,7 @@ async function createTransaction(req: Request, res: Response) {
   }
 }
 
-// System user transaction for initial funds
+//! System user transaction for initial funds
 
 async function createInitialFundsTransaction(req: Request, res: Response) {
   const { toAccount, amount, idempotencyKey } = req.body;
@@ -334,7 +334,72 @@ async function createInitialFundsTransaction(req: Request, res: Response) {
   }
 }
 
+//! get Transaction History
+
+async function getTransactionHistoryController(req: Request, res: Response) {
+  try {
+    const userId = req.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        message: "Unauthorized. Please login first.",
+      });
+    }
+
+    const userAccounts = await accountModel
+      .find({ user: userId })
+      .select("_id");
+
+    if (userAccounts.length === 0) {
+      return res.status(200).json({
+        message: "No transaction history found.",
+        transactions: [],
+      });
+    }
+
+    const accountIds = userAccounts.map((account) => account._id);
+
+    const transactions = await transactionModel
+      .find({
+        $or: [
+          { fromAccount: { $in: accountIds } },
+          { toAccount: { $in: accountIds } },
+        ],
+      })
+      .populate({
+        path: "fromAccount",
+        select: "user currency",
+        populate: {
+          path: "user",
+          select: "name email",
+        },
+      })
+      .populate({
+        path: "toAccount",
+        select: "user currency",
+        populate: {
+          path: "user",
+          select: "name email",
+        },
+      })
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      message: "Transaction history fetched successfully.",
+      totalTransactions: transactions.length,
+      transactions,
+    });
+  } catch (error) {
+    console.error("Transaction history error:", error);
+
+    return res.status(500).json({
+      message: "Unable to fetch transaction history.",
+    });
+  }
+}
+
 export default {
   createTransaction,
   createInitialFundsTransaction,
+  getTransactionHistoryController
 };

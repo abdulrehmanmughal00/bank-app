@@ -122,4 +122,24 @@ async function getUser(req: Request, res: Response) {
   }
 }
 
-export default { registerUser, loginUser, getUser };
+async function logoutUser(req: Request, res: Response) {
+  const token = req.cookies?.token;
+
+  if (!token) {
+    return res.status(400).json({
+      message: "You are already logged out.",
+    });
+  }
+
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+
+  return res.status(200).json({
+    message: "Logged out successfully.",
+  });
+}
+export default { registerUser, loginUser, getUser , logoutUser };

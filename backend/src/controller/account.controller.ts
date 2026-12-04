@@ -72,8 +72,7 @@ async function getAccountController(req: Request, res: Response) {
 async function getAccountBalance(req: Request, res: Response) {
   const { accountId } = req.params;
   const user = req.userId;
-  console.log("Logged in user:", user);
-  console.log("Requested account:", accountId);
+
   if (!user) {
     return res.status(401).json({
       message: "Unauthorized. Please login.",
@@ -94,5 +93,8 @@ async function getAccountBalance(req: Request, res: Response) {
     .status(200)
     .json({ message: "balance fetched sucessfully", balance: balance });
 }
+
+
+
 
 export default { createAccount, getAccountController, getAccountBalance };

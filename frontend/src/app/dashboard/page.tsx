@@ -20,6 +20,27 @@ interface DashboardData {
   accounts: Account[];
 }
 
+interface TransactionUser {
+  _id: string;
+  name: string;
+  email?: string;
+}
+
+interface TransactionAccount {
+  _id: string;
+  currency: string;
+  user: TransactionUser | string | null;
+}
+
+interface Transaction {
+  _id: string;
+  fromAccount: TransactionAccount | string | null;
+  toAccount: TransactionAccount | string | null;
+  amount: number;
+  status: "Pending" | "Completed" | "Failed" | "Reversed";
+  createdAt: string;
+}
+
 type Section = "Overview" | "My Accounts" | "Transfers" | "Transactions";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -35,12 +56,16 @@ export default function DashboardPage() {
   const [activeSection, setActiveSection] = useState<Section>("Overview");
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [userName, setUserName] = useState("");
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoadingTransactions, setIsLoadingTransactions] = useState(true);
+  const [transactionError, setTransactionError] = useState("");
 
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [isTransferring, setIsTransferring] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const [pageError, setPageError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -93,6 +118,49 @@ export default function DashboardPage() {
     };
   }, []);
 
+  // Fetch the logged-in user's sent and received transactions.
+  const fetchTransactionHistory = useCallback(async (): Promise<
+    Transaction[]
+  > => {
+    if (!API_URL) {
+      throw new Error("API URL is not configured.");
+    }
+
+    const response = await axios.get(`${API_URL}/api/transaction/history`, {
+      withCredentials: true,
+    });
+
+    return response.data.transactions ?? [];
+  }, []);
+
+  // Refresh transaction history independently from dashboard account data.
+  const refreshTransactionHistory = useCallback(async () => {
+    try {
+      setIsLoadingTransactions(true);
+      setTransactionError("");
+
+      const fetchedTransactions = await fetchTransactionHistory();
+      setTransactions(fetchedTransactions);
+    } catch (error) {
+      console.error("Transaction history fetch error:", error);
+
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        setTransactionError("");
+      } else if (axios.isAxiosError(error)) {
+        setTransactionError(
+          error.response?.data?.message ??
+            "Unable to load transaction history.",
+        );
+      } else if (error instanceof Error) {
+        setTransactionError(error.message);
+      } else {
+        setTransactionError("Unable to load transaction history.");
+      }
+    } finally {
+      setIsLoadingTransactions(false);
+    }
+  }, [fetchTransactionHistory]);
+
   // Update dashboard state.
   const applyDashboardData = useCallback((data: DashboardData) => {
     setUserName(data.userName);
@@ -127,6 +195,7 @@ export default function DashboardPage() {
         applyDashboardData(data);
         setIsAuthenticated(true);
         setPageError("");
+        await refreshTransactionHistory();
       } catch (error) {
         if (!isMounted) return;
 
@@ -157,7 +226,7 @@ export default function DashboardPage() {
     return () => {
       isMounted = false;
     };
-  }, [fetchDashboardData, applyDashboardData]);
+  }, [fetchDashboardData, applyDashboardData, refreshTransactionHistory]);
 
   // Refresh dashboard after account creation or transfer.
   async function refreshDashboardData() {
@@ -283,6 +352,7 @@ export default function DashboardPage() {
       setToAccount("");
 
       await refreshDashboardData();
+      await refreshTransactionHistory();
 
       setSuccessMessage(
         response.data.message ?? "Transfer completed successfully.",
@@ -306,6 +376,55 @@ export default function DashboardPage() {
     setActiveSection(section);
     setFormError("");
     setSuccessMessage("");
+  }
+
+  // Logout the current user and return to the home page.
+  async function handleLogout() {
+    if (!API_URL) {
+      setPageError("API URL is not configured.");
+      return;
+    }
+
+    try {
+      setIsLoggingOut(true);
+      setPageError("");
+      setFormError("");
+      setSuccessMessage("");
+
+      await axios.post(
+        `${API_URL}/api/auth/logout`,
+        {},
+        { withCredentials: true },
+      );
+
+      // Full navigation clears the current dashboard state.
+      window.location.replace("/");
+    } catch (error) {
+      // The backend returns 400 when the cookie is already missing.
+      // In that case, the user is already logged out, so send them home.
+      if (
+        axios.isAxiosError(error) &&
+        [400, 401].includes(error.response?.status ?? 0)
+      ) {
+        window.location.replace("/");
+        return;
+      }
+
+      console.error("Logout error:", error);
+
+      if (axios.isAxiosError(error)) {
+        setPageError(
+          error.response?.data?.message ??
+            "Unable to logout. Please try again.",
+        );
+      } else {
+        setPageError(
+          "Something went wrong while logging out. Please try again.",
+        );
+      }
+
+      setIsLoggingOut(false);
+    }
   }
 
   // Loading state while checking authentication.
@@ -335,7 +454,7 @@ export default function DashboardPage() {
 
           <span className={styles.authEyebrow}>BANKLY SECURE ACCESS</span>
 
-          <h1>Authentication Required</h1>
+          <h1>Login Required</h1>
 
           <p>
             You need to login or create an account to access your Bankly
@@ -400,6 +519,18 @@ export default function DashboardPage() {
           <Link href="/" className={styles.backLink}>
             ← Back to Home
           </Link>
+
+          <button
+            type="button"
+            className={styles.logoutButton}
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+          >
+            <span className={styles.logoutIcon} aria-hidden="true">
+              ↪
+            </span>
+            <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+          </button>
         </div>
       </aside>
 
@@ -480,9 +611,11 @@ export default function DashboardPage() {
                     <span className={styles.cardIcon}>↗</span>
                     <span className={styles.cardLabel}>TRANSACTIONS</span>
                   </div>
-                  <strong className={styles.cardValue}>—</strong>
+                  <strong className={styles.cardValue}>
+                    {transactions.length}
+                  </strong>
                   <span className={styles.cardDescription}>
-                    History API not available yet
+                    Your sent and received transactions
                   </span>
                 </article>
               </section>
@@ -597,19 +730,141 @@ export default function DashboardPage() {
               <div className={styles.sectionHeader}>
                 <div>
                   <h3>Transaction History</h3>
-                  <p>Review your previous money transfers.</p>
+                  <p>View money sent from and received into your accounts.</p>
                 </div>
+
+                <button
+                  type="button"
+                  className={styles.historyRefreshButton}
+                  onClick={refreshTransactionHistory}
+                  disabled={isLoadingTransactions}
+                >
+                  {isLoadingTransactions ? "Refreshing..." : "Refresh"}
+                </button>
               </div>
 
-              <div className={styles.emptyState}>
-                <div className={styles.emptyIcon}>↗</div>
-                <h3>Transaction history is not available yet</h3>
-                <p>
-                  Your backend currently does not have a transaction history
-                  endpoint. We need to add that API before displaying real
-                  transactions here.
-                </p>
-              </div>
+              {transactionError && (
+                <div className={styles.transactionError}>
+                  {transactionError}
+                </div>
+              )}
+
+              {isLoadingTransactions ? (
+                <div className={styles.emptyState}>
+                  <h3>Loading transactions...</h3>
+                  <p>Your transaction history is being fetched.</p>
+                </div>
+              ) : transactions.length === 0 ? (
+                <div className={styles.emptyState}>
+                  <div className={styles.emptyIcon}>↗</div>
+                  <h3>No transactions yet</h3>
+                  <p>Your sent and received transactions will appear here.</p>
+                </div>
+              ) : (
+                <div className={styles.transactionList}>
+                  {transactions.map((transaction) => {
+                    const fromAccountId = getTransactionAccountId(
+                      transaction.fromAccount,
+                    );
+                    const toAccountId = getTransactionAccountId(
+                      transaction.toAccount,
+                    );
+
+                    const isSent = accounts.some(
+                      (account) => account._id === fromAccountId,
+                    );
+
+                    const senderName = getTransactionOwnerName(
+                      transaction.fromAccount,
+                    );
+                    const receiverName = getTransactionOwnerName(
+                      transaction.toAccount,
+                    );
+
+                    const currency = getTransactionCurrency(
+                      transaction.fromAccount,
+                      transaction.toAccount,
+                    );
+
+                    return (
+                      <article
+                        className={styles.transactionCard}
+                        key={transaction._id}
+                      >
+                        <div className={styles.transactionCardHeader}>
+                          <div className={styles.transactionHeading}>
+                            <span
+                              className={`${styles.transactionDirection} ${
+                                isSent
+                                  ? styles.sentDirection
+                                  : styles.receivedDirection
+                              }`}
+                            >
+                              {isSent ? "↑ Sent" : "↓ Received"}
+                            </span>
+
+                            <strong>
+                              {isSent
+                                ? `To ${receiverName}`
+                                : `From ${senderName}`}
+                            </strong>
+                          </div>
+
+                          <strong
+                            className={`${styles.transactionAmount} ${
+                              isSent ? styles.sentAmount : styles.receivedAmount
+                            }`}
+                          >
+                            {isSent ? "−" : "+"}
+                            {formatBalance(currency, transaction.amount)}
+                          </strong>
+                        </div>
+
+                        <div className={styles.transactionParties}>
+                          <div>
+                            <span>From</span>
+                            <strong>{senderName}</strong>
+                            <small>
+                              {fromAccountId || "Account unavailable"}
+                            </small>
+                          </div>
+
+                          <div>
+                            <span>To</span>
+                            <strong>{receiverName}</strong>
+                            <small>
+                              {toAccountId || "Account unavailable"}
+                            </small>
+                          </div>
+                        </div>
+
+                        <div className={styles.transactionCardFooter}>
+                          <span
+                            className={`${styles.transactionStatus} ${getTransactionStatusClass(
+                              transaction.status,
+                            )}`}
+                          >
+                            {transaction.status}
+                          </span>
+
+                          <time dateTime={transaction.createdAt}>
+                            {new Date(transaction.createdAt).toLocaleString(
+                              "en-GB",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              },
+                            )}
+                          </time>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           )}
 
@@ -621,6 +876,57 @@ export default function DashboardPage() {
       </section>
     </main>
   );
+}
+
+function getTransactionAccountId(
+  account: TransactionAccount | string | null,
+): string {
+  if (!account) return "";
+  return typeof account === "string" ? account : account._id;
+}
+
+function getTransactionOwnerName(
+  account: TransactionAccount | string | null,
+): string {
+  if (!account || typeof account === "string") {
+    return "Unknown user";
+  }
+
+  if (!account.user || typeof account.user === "string") {
+    return "Unknown user";
+  }
+
+  return account.user.name || "Unknown user";
+}
+
+function getTransactionCurrency(
+  fromAccount: TransactionAccount | string | null,
+  toAccount: TransactionAccount | string | null,
+): string {
+  if (fromAccount && typeof fromAccount !== "string") {
+    return fromAccount.currency || "PKR";
+  }
+
+  if (toAccount && typeof toAccount !== "string") {
+    return toAccount.currency || "PKR";
+  }
+
+  return "PKR";
+}
+
+function getTransactionStatusClass(status: Transaction["status"]): string {
+  switch (status) {
+    case "Completed":
+      return styles.statusCompleted;
+    case "Pending":
+      return styles.statusPending;
+    case "Failed":
+      return styles.statusFailed;
+    case "Reversed":
+      return styles.statusReversed;
+    default:
+      return "";
+  }
 }
 
 function AccountSection({

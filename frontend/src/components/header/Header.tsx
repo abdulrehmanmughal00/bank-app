@@ -31,6 +31,7 @@ const Header = () => {
 
   const navLinks = [
     { label: "Home", href: "/" },
+    { label: "dashboard", href: "/Dashboard" },
     { label: "Features", href: "/#features" },
     { label: "Security", href: "/#security" },
     { label: "About", href: "/#about" },
