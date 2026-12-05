@@ -12,7 +12,8 @@ const setTokenCookie = (res: Response, token: string) => {
   res.cookie("token", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };
@@ -134,7 +135,7 @@ async function logoutUser(req: Request, res: Response) {
   res.clearCookie("token", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     path: "/",
   });
 
@@ -142,4 +143,4 @@ async function logoutUser(req: Request, res: Response) {
     message: "Logged out successfully.",
   });
 }
-export default { registerUser, loginUser, getUser , logoutUser };
+export default { registerUser, loginUser, getUser, logoutUser };
